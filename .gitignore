@@ -1,0 +1,35 @@
+# Rust build artifacts
+/target/
+
+# Note: Keep Cargo.lock committed for binary crates.
+# Uncomment the line below if this repo becomes a library-only crate.
+# Cargo.lock
+
+# Secrets & local environment
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Logs & temporary files
+*.log
+*.tmp
+*.bak
+*.swp
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Test & coverage outputs
+coverage/
+*.profraw
+*.profdata
+
+
+# Added by cargo
+
+/target

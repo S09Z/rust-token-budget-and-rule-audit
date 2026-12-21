@@ -1,0 +1,52 @@
+# Secrets & environment
+.env
+.env.*
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+secrets/
+
+# Build & VCS internals
+.git/
+target/
+
+# Lockfiles (high token cost, low signal for AI context)
+Cargo.lock
+
+# Logs & temporary files
+*.log
+*.tmp
+*.bak
+*.swp
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Coverage & profiling outputs
+coverage/
+*.profraw
+*.profdata
+
+# Binary & media assets
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.webp
+*.ico
+*.pdf
+*.zip
+*.tar
+*.tar.gz
+*.gz
+*.wasm
+*.bin
+*.exe
+*.dylib
+*.so
+*.dll
