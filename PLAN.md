@@ -84,12 +84,12 @@ Goal: Catch bloat, broken paths, stale templates, and redundant instructions.
   - [x] 2.1.3 Account for shared imports without double-counting when computing total unique budget, while still reporting effective prompt size per entry file (`CLAUDE.md`, `GEMINI.md`).
   - [x] 2.1.4 Add unit tests for exact boundary conditions (under, equal, over budget).
 
-- [ ] **Task 2.2: Reference & link integrity checks**
-  - [ ] 2.2.1 Detect broken `@import` directives pointing to missing files.
-  - [ ] 2.2.2 Extract and validate relative file/path references in markdown (e.g., `.ai/rules/frontend.md`, `.ai/HANDOFF.md`, inline code paths).
-  - [ ] 2.2.3 Ignore external URLs (`http://`, `https://`), anchor-only links (`#...`), and glob placeholders where appropriate.
-  - [ ] 2.2.4 Record exact file path, line number, and severity (`error` vs `warning`) for each finding.
-  - [ ] 2.2.5 Add unit tests for valid links, broken links, external URLs, and line-number accuracy.
+- [x] **Task 2.2: Reference & link integrity checks**
+  - [x] 2.2.1 Detect broken `@import` directives pointing to missing files.
+  - [x] 2.2.2 Extract and validate relative file/path references in markdown (e.g., `.ai/rules/frontend.md`, `.ai/HANDOFF.md`, inline code paths).
+  - [x] 2.2.3 Ignore external URLs (`http://`, `https://`), anchor-only links (`#...`), and glob placeholders where appropriate.
+  - [x] 2.2.4 Record exact file path, line number, and severity (`error` vs `warning`) for each finding.
+  - [x] 2.2.5 Add unit tests for valid links, broken links, external URLs, and line-number accuracy.
 
 - [ ] **Task 2.3: Template hygiene & duplication checks**
   - [ ] 2.3.1 Detect unfilled template placeholders (e.g., `[อธิบาย ...]`, `[TODO]`, placeholder brackets outside code blocks).

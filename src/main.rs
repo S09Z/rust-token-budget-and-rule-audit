@@ -33,7 +33,14 @@ fn main() -> ExitCode {
                     return ExitCode::from(2);
                 }
             };
-            let report = audit::audit_budget(&summary, &options);
+            let mut report = audit::audit_budget(&summary, &options);
+            match audit::audit_references(&discovery, &options.path) {
+                Ok(mut ref_findings) => report.findings.append(&mut ref_findings),
+                Err(err) => {
+                    eprintln!("error: {err}");
+                    return ExitCode::from(2);
+                }
+            }
             if report.should_fail(options.strict) {
                 ExitCode::from(1)
             } else {

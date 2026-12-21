@@ -1,10 +1,10 @@
 # Task Handoff
-- **Task:** Task 2.1 — Budget & size checks
+- **Task:** Task 2.2 — Reference & link integrity checks
 - **Status:** Done
-- **Current → Next:** Antigravity/Helium (Worker) → OpenCode/DeepSeek v4.1 flash (Assistant) → Next: Task 2.2
-- **Context Summary:** Pure `std` budget & size auditing implemented in `src/audit.rs` (`Severity`, `Finding`, `BudgetReport`, `audit_budget`) and wired into `src/main.rs` (exit `1` when `report.should_fail(options.strict)`).
+- **Current → Next:** Antigravity/Helium (Worker) → OpenCode/DeepSeek v4.1 flash (Assistant) → Next: Task 2.3
+- **Context Summary:** Added `audit_references` and `extract_references` in `src/audit.rs` (`broken-import` & `circular-import` as `Error`, `broken-reference` as `Warning`) and merged findings in `src/main.rs`.
 - **Changed Files:** `src/audit.rs`, `src/main.rs`, `PLAN.md`, `.ai/HANDOFF.md`
-- **Plan / Decisions:** Pure, deterministic `audit_budget(&TokenSummary, &CliOptions)` with no FS I/O; rules `max-lines`, `max-tokens-file`, `max-tokens-total` trigger on strictly exceeding (`>`) thresholds as `Severity::Error`; consumes `TokenSummary` directly so shared imports are never double-counted in total unique budget while per-entrypoint `effective_tokens` are still checked.
-- **Verified:** `cargo fmt --check`, `rtk cargo clippy --all-targets -- -D warnings` (No issues found), `rtk cargo test` (25 passed, 0.01s)
+- **Plan / Decisions:** Pure `std`, additive API (kept `audit_budget` signature intact); skips fenced code blocks, external URLs (`http://`, `https://`, `mailto:`, `file://`), anchor-only `#...`, glob placeholders, and `@` imports inside inline code (avoiding double reports); resolves relative refs against file parent then target root fallback; lossy UTF-8 reading.
+- **Verified:** `cargo fmt --check`, `rtk cargo clippy --all-targets -- -D warnings` (No issues found), `rtk cargo test` (29 passed, 0.01s)
 - **Failed Attempts:** None
-- **Next Step:** Implement Task 2.2 (reference & link integrity checks: broken `@import`, relative markdown path refs, ignore external URLs/anchors/globs, line-number accuracy, unit tests).
+- **Next Step:** Implement Task 2.3 (template hygiene & duplication checks: unfilled placeholders, duplicate non-trivial lines, stack mismatch warnings, unit tests).
