@@ -1,4 +1,4 @@
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
@@ -13,6 +13,22 @@ pub const RULE_MAX_TOKENS_TOTAL: &str = "max-tokens-total";
 pub const RULE_BROKEN_IMPORT: &str = "broken-import";
 pub const RULE_CIRCULAR_IMPORT: &str = "circular-import";
 pub const RULE_BROKEN_REFERENCE: &str = "broken-reference";
+pub const RULE_PLACEHOLDER: &str = "placeholder";
+pub const RULE_DUPLICATE_LINE: &str = "duplicate-line";
+pub const RULE_STACK_MISMATCH: &str = "stack-mismatch";
+
+const MIN_DUPLICATE_LINE_CHARS: usize = 24;
+const NODE_STACK_TERMS: &[&str] = &[
+    "pnpm",
+    "Next.js",
+    "apps/web",
+    "apps/api",
+    "packages/shared",
+    "Prisma",
+    "PostgreSQL",
+    "Vitest",
+    "Playwright",
+];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Severity {
@@ -183,6 +199,232 @@ pub fn audit_references(discovery: &DiscoveryResult, root: &Path) -> io::Result<
     }
 
     Ok(findings)
+}
+
+/// Check template hygiene, cross-file duplicate non-trivial lines, and stack mismatches.
+///
+/// - Unfilled template placeholders outside code blocks emit `placeholder` (`Severity::Warning`).
+/// - Exact duplicate non-trivial lines across rule files emit `duplicate-line` (`Severity::Warning`).
+/// - JS/Node stack references in a Rust-only repo (`Cargo.toml` without `package.json`) emit
+///   `stack-mismatch` (`Severity::Warning`).
+pub fn audit_hygiene(discovery: &DiscoveryResult, root: &Path) -> io::Result<Vec<Finding>> {
+    let root_dir = if root.is_dir() {
+        root
+    } else {
+        root.parent().unwrap_or_else(|| Path::new("."))
+    };
+    let check_rust_stack =
+        root_dir.join("Cargo.toml").is_file() && !root_dir.join("package.json").is_file();
+
+    let mut findings = Vec::new();
+    let mut loaded_files = Vec::with_capacity(discovery.files.len());
+
+    for file in &discovery.files {
+        let raw_bytes = fs::read(&file.path)?;
+        let content = String::from_utf8_lossy(&raw_bytes).into_owned();
+
+        for (line, token) in find_placeholders(&content) {
+            findings.push(Finding {
+                file: file.path.clone(),
+                line,
+                severity: Severity::Warning,
+                rule_id: RULE_PLACEHOLDER,
+                message: format!("unfilled template placeholder '{token}'"),
+            });
+        }
+
+        if check_rust_stack {
+            for (line, term) in find_stack_mismatches(&content) {
+                findings.push(Finding {
+                    file: file.path.clone(),
+                    line,
+                    severity: Severity::Warning,
+                    rule_id: RULE_STACK_MISMATCH,
+                    message: format!(
+                        "references '{term}' in a Rust-only repository (Cargo.toml without package.json)"
+                    ),
+                });
+            }
+        }
+
+        loaded_files.push((file.path.clone(), content));
+    }
+
+    findings.extend(find_duplicate_lines(&loaded_files));
+    Ok(findings)
+}
+
+/// Detect unfilled template placeholders such as `[TODO]`, `[TBD]`, `[อธิบาย ...]`,
+/// or `[...]` outside fenced code blocks and inline code spans.
+pub fn find_placeholders(content: &str) -> Vec<(usize, String)> {
+    let mut matches = Vec::new();
+    let mut active_fence: Option<char> = None;
+
+    for (idx, line) in content.lines().enumerate() {
+        let trimmed = line.trim();
+        if let Some(fence_char) = active_fence {
+            if is_closing_fence(trimmed, fence_char) {
+                active_fence = None;
+            }
+            continue;
+        }
+        if let Some(fence_char) = opening_fence_char(trimmed) {
+            active_fence = Some(fence_char);
+            continue;
+        }
+
+        let stripped = strip_inline_code_spans(line);
+        let mut rest = stripped.as_str();
+
+        while let Some(open) = rest.find('[') {
+            let after_open = &rest[open + 1..];
+            let Some(close) = after_open.find(']') else {
+                break;
+            };
+            let inner = after_open[..close].trim();
+            let after_close = &after_open[close + 1..];
+
+            // Skip markdown links `[text](url)` and checkboxes `[ ]` / `[x]`.
+            if !after_close.starts_with('(') && is_placeholder_inner(inner) {
+                matches.push((idx + 1, format!("[{inner}]")));
+            }
+            rest = after_close;
+        }
+    }
+
+    matches
+}
+
+fn is_placeholder_inner(inner: &str) -> bool {
+    if inner.is_empty()
+        || inner.eq_ignore_ascii_case("x")
+        || inner.contains("...")
+        || inner.contains('…')
+    {
+        return !inner.is_empty() && !inner.eq_ignore_ascii_case("x");
+    }
+
+    let upper = inner.to_ascii_uppercase();
+    if upper == "TODO"
+        || upper == "TBD"
+        || upper == "FIXME"
+        || upper == "XXX"
+        || upper.starts_with("TODO:")
+        || upper.starts_with("TODO ")
+        || upper.starts_with("TBD:")
+        || upper.starts_with("TBD ")
+        || upper.starts_with("FIXME:")
+        || upper.starts_with("FIXME ")
+    {
+        return true;
+    }
+
+    const THAI_PREFIXES: &[&str] = &["อธิบาย", "ระบุ", "อัปเดต", "ข้อควรระวัง", "ชื่อ"];
+    THAI_PREFIXES.iter().any(|prefix| inner.starts_with(prefix))
+}
+
+fn strip_inline_code_spans(line: &str) -> String {
+    let mut out = String::with_capacity(line.len());
+    let mut in_code = false;
+
+    for ch in line.chars() {
+        if ch == '`' {
+            in_code = !in_code;
+            continue;
+        }
+        if !in_code {
+            out.push(ch);
+        }
+    }
+
+    out
+}
+
+fn find_duplicate_lines(files: &[(PathBuf, String)]) -> Vec<Finding> {
+    let mut first_seen: HashMap<String, (PathBuf, usize)> = HashMap::new();
+    let mut findings = Vec::new();
+
+    for (path, content) in files {
+        let mut active_fence: Option<char> = None;
+
+        for (idx, line) in content.lines().enumerate() {
+            let trimmed = line.trim();
+            if let Some(fence_char) = active_fence {
+                if is_closing_fence(trimmed, fence_char) {
+                    active_fence = None;
+                }
+                continue;
+            }
+            if let Some(fence_char) = opening_fence_char(trimmed) {
+                active_fence = Some(fence_char);
+                continue;
+            }
+
+            if !is_nontrivial_line(trimmed) {
+                continue;
+            }
+
+            if let Some((orig_path, orig_line)) = first_seen.get(trimmed) {
+                if orig_path != path {
+                    findings.push(Finding {
+                        file: path.clone(),
+                        line: idx + 1,
+                        severity: Severity::Warning,
+                        rule_id: RULE_DUPLICATE_LINE,
+                        message: format!(
+                            "duplicate line also found in {}:{}",
+                            orig_path.display(),
+                            orig_line
+                        ),
+                    });
+                }
+            } else {
+                first_seen.insert(trimmed.to_string(), (path.clone(), idx + 1));
+            }
+        }
+    }
+
+    findings
+}
+
+fn is_nontrivial_line(trimmed: &str) -> bool {
+    if trimmed.chars().count() < MIN_DUPLICATE_LINE_CHARS {
+        return false;
+    }
+    if trimmed.starts_with('@') || trimmed.starts_with('#') || trimmed.starts_with('|') {
+        return false;
+    }
+    !trimmed
+        .chars()
+        .all(|c| c == '-' || c == '*' || c == '_' || c == '=' || c.is_whitespace())
+}
+
+fn find_stack_mismatches(content: &str) -> Vec<(usize, &'static str)> {
+    let mut matches = Vec::new();
+    let mut active_fence: Option<char> = None;
+
+    for (idx, line) in content.lines().enumerate() {
+        let trimmed = line.trim();
+        if let Some(fence_char) = active_fence {
+            if is_closing_fence(trimmed, fence_char) {
+                active_fence = None;
+            }
+            continue;
+        }
+        if let Some(fence_char) = opening_fence_char(trimmed) {
+            active_fence = Some(fence_char);
+            continue;
+        }
+
+        let lower = line.to_ascii_lowercase();
+        for term in NODE_STACK_TERMS {
+            if lower.contains(&term.to_ascii_lowercase()) {
+                matches.push((idx + 1, *term));
+            }
+        }
+    }
+
+    matches
 }
 
 /// Extract relative path references from markdown links `[text](target)` and inline code spans.
@@ -593,6 +835,91 @@ Missing [old](.ai/rules/frontend.md)\n",
             .expect("expected broken-reference finding");
         assert_eq!(ref_finding.line, 3);
         assert!(ref_finding.message.contains("nope.md"));
+
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn find_placeholders_detects_thai_todo_and_skips_code_and_links() {
+        let content = "\
+- Goal: [อธิบาย 1-2 บรรทัด]\r\n\
+- Status: [TODO]\r\n\
+- Owner: [TBD: assign owner]\r\n\
+- Done [x] and Open [ ]\r\n\
+- Valid link [guide](AGENTS.md)\r\n\
+- Escaped example `[TODO]` and `[อธิบาย ...]`\r\n\
+```md\r\n\
+[TODO] inside fenced block\r\n\
+[อธิบาย ...] inside fenced block\r\n\
+```\r\n";
+
+        let found = find_placeholders(content);
+        assert_eq!(
+            found,
+            vec![
+                (1, "[อธิบาย 1-2 บรรทัด]".to_string()),
+                (2, "[TODO]".to_string()),
+                (3, "[TBD: assign owner]".to_string()),
+            ]
+        );
+    }
+
+    #[test]
+    fn audit_hygiene_detects_duplicate_lines_across_files_and_skips_fences() {
+        let root = make_temp_dir("duplicate_lines");
+        let shared = "Always keep changes surgical and run unit tests before finishing.";
+        fs::write(
+            root.join("AGENTS.md"),
+            format!("# Agents\n{shared}\n```\nFenced duplicate line that should be ignored safely.\n```\n"),
+        )
+        .expect("write AGENTS.md");
+        fs::write(
+            root.join("CONTEXT.md"),
+            format!("# Context\n{shared}\n```\nFenced duplicate line that should be ignored safely.\n```\n"),
+        )
+        .expect("write CONTEXT.md");
+
+        let discovery = discover(&root).expect("discover");
+        let findings = audit_hygiene(&discovery, &root).expect("audit_hygiene");
+
+        let dupes: Vec<_> = findings
+            .iter()
+            .filter(|f| f.rule_id == RULE_DUPLICATE_LINE)
+            .collect();
+        assert_eq!(dupes.len(), 1);
+        assert_eq!(dupes[0].severity, Severity::Warning);
+        assert_eq!(dupes[0].line, 2);
+        assert!(dupes[0].file.ends_with("CONTEXT.md"));
+        assert!(dupes[0].message.contains("AGENTS.md:2"));
+
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn audit_hygiene_flags_stack_mismatch_warning_for_rust_only_repo() {
+        let root = make_temp_dir("stack_mismatch");
+        fs::write(root.join("Cargo.toml"), "[package]\nname = \"demo\"\n")
+            .expect("write Cargo.toml");
+        fs::write(
+            root.join("AGENTS.md"),
+            "Run pnpm test in apps/web with Next.js\n```\npnpm dev\n```\n",
+        )
+        .expect("write AGENTS.md");
+
+        let discovery = discover(&root).expect("discover");
+        let findings = audit_hygiene(&discovery, &root).expect("audit_hygiene");
+        let mismatches: Vec<_> = findings
+            .iter()
+            .filter(|f| f.rule_id == RULE_STACK_MISMATCH)
+            .collect();
+        assert_eq!(mismatches.len(), 3);
+        assert!(mismatches.iter().all(|f| f.severity == Severity::Warning));
+        assert!(mismatches.iter().all(|f| f.line == 1));
+
+        // Adding package.json suppresses stack-mismatch warnings.
+        fs::write(root.join("package.json"), "{}").expect("write package.json");
+        let clean = audit_hygiene(&discovery, &root).expect("audit_hygiene with package.json");
+        assert!(clean.iter().all(|f| f.rule_id != RULE_STACK_MISMATCH));
 
         let _ = fs::remove_dir_all(&root);
     }
