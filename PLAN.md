@@ -78,11 +78,11 @@ Goal: Reliably find rule/context files, resolve imports, and estimate token coun
 ## Phase 2: Rule & Reference Auditing Engine
 Goal: Catch bloat, broken paths, stale templates, and redundant instructions.
 
-- [ ] **Task 2.1: Budget & size checks**
-  - [ ] 2.1.1 Implement per-file line limit check (e.g., warn/error when `AGENTS.md` exceeds configured `max_lines`).
-  - [ ] 2.1.2 Implement per-file and total effective token budget checks (`--max-tokens`).
-  - [ ] 2.1.3 Account for shared imports without double-counting when computing total unique budget, while still reporting effective prompt size per entry file (`CLAUDE.md`, `GEMINI.md`).
-  - [ ] 2.1.4 Add unit tests for exact boundary conditions (under, equal, over budget).
+- [x] **Task 2.1: Budget & size checks**
+  - [x] 2.1.1 Implement per-file line limit check (e.g., warn/error when `AGENTS.md` exceeds configured `max_lines`).
+  - [x] 2.1.2 Implement per-file and total effective token budget checks (`--max-tokens`).
+  - [x] 2.1.3 Account for shared imports without double-counting when computing total unique budget, while still reporting effective prompt size per entry file (`CLAUDE.md`, `GEMINI.md`).
+  - [x] 2.1.4 Add unit tests for exact boundary conditions (under, equal, over budget).
 
 - [ ] **Task 2.2: Reference & link integrity checks**
   - [ ] 2.2.1 Detect broken `@import` directives pointing to missing files.

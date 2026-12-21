@@ -1,3 +1,4 @@
+mod audit;
 mod cli;
 mod discover;
 mod tokens;
@@ -25,11 +26,19 @@ fn main() -> ExitCode {
                     return ExitCode::from(2);
                 }
             };
-            if let Err(err) = tokens::measure_discovered(&discovery) {
-                eprintln!("error: {err}");
-                return ExitCode::from(2);
+            let summary = match tokens::measure_discovered(&discovery) {
+                Ok(result) => result,
+                Err(err) => {
+                    eprintln!("error: {err}");
+                    return ExitCode::from(2);
+                }
+            };
+            let report = audit::audit_budget(&summary, &options);
+            if report.should_fail(options.strict) {
+                ExitCode::from(1)
+            } else {
+                ExitCode::SUCCESS
             }
-            ExitCode::SUCCESS
         }
         Err(err) => {
             eprintln!("error: {err}");
