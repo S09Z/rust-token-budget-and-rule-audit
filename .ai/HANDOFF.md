@@ -1,10 +1,10 @@
 # Task Handoff
-- **Task:** Task 2.2 — Reference & link integrity checks
+- **Task:** Task 2.3 — Template hygiene & duplication checks
 - **Status:** Done
-- **Current → Next:** Antigravity/Helium (Worker) → OpenCode/DeepSeek v4.1 flash (Assistant) → Next: Task 2.3
-- **Context Summary:** Added `audit_references` and `extract_references` in `src/audit.rs` (`broken-import` & `circular-import` as `Error`, `broken-reference` as `Warning`) and merged findings in `src/main.rs`.
+- **Current → Next:** Antigravity/Helium (Worker) → OpenCode/DeepSeek v4.1 flash (Assistant) → Next: Task 3.1
+- **Context Summary:** Added `audit_hygiene` and `find_placeholders` in `src/audit.rs` (`placeholder`, `duplicate-line`, and `stack-mismatch` all as `Severity::Warning`) and merged findings in `src/main.rs`. Phase 2 is now complete.
 - **Changed Files:** `src/audit.rs`, `src/main.rs`, `PLAN.md`, `.ai/HANDOFF.md`
-- **Plan / Decisions:** Pure `std`, additive API (kept `audit_budget` signature intact); skips fenced code blocks, external URLs (`http://`, `https://`, `mailto:`, `file://`), anchor-only `#...`, glob placeholders, and `@` imports inside inline code (avoiding double reports); resolves relative refs against file parent then target root fallback; lossy UTF-8 reading.
-- **Verified:** `cargo fmt --check`, `rtk cargo clippy --all-targets -- -D warnings` (No issues found), `rtk cargo test` (29 passed, 0.01s)
+- **Plan / Decisions:** Pure `std`, additive API; skips fenced code blocks for all three checks and inline code spans for placeholders; ignores checkboxes `[ ]`/`[x]` and markdown links `[text](url)`; duplicate lines compare trimmed non-trivial lines (>= 24 chars, skipping `@`/`#`/`|` and rules) across different files; stack mismatch triggers only when `Cargo.toml` exists without `package.json`.
+- **Verified:** `cargo fmt --check`, `rtk cargo clippy --all-targets -- -D warnings` (No issues found), `rtk cargo test` (32 passed, 0.01s)
 - **Failed Attempts:** None
-- **Next Step:** Implement Task 2.3 (template hygiene & duplication checks: unfilled placeholders, duplicate non-trivial lines, stack mismatch warnings, unit tests).
+- **Next Step:** Implement Task 3.1 (human-readable terminal report in `src/report.rs`: summary table, grouped findings, unique vs per-entrypoint token budget summary, unit tests).

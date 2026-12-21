@@ -41,6 +41,13 @@ fn main() -> ExitCode {
                     return ExitCode::from(2);
                 }
             }
+            match audit::audit_hygiene(&discovery, &options.path) {
+                Ok(mut hygiene_findings) => report.findings.append(&mut hygiene_findings),
+                Err(err) => {
+                    eprintln!("error: {err}");
+                    return ExitCode::from(2);
+                }
+            }
             if report.should_fail(options.strict) {
                 ExitCode::from(1)
             } else {

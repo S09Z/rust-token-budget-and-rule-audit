@@ -91,11 +91,11 @@ Goal: Catch bloat, broken paths, stale templates, and redundant instructions.
   - [x] 2.2.4 Record exact file path, line number, and severity (`error` vs `warning`) for each finding.
   - [x] 2.2.5 Add unit tests for valid links, broken links, external URLs, and line-number accuracy.
 
-- [ ] **Task 2.3: Template hygiene & duplication checks**
-  - [ ] 2.3.1 Detect unfilled template placeholders (e.g., `[อธิบาย ...]`, `[TODO]`, placeholder brackets outside code blocks).
-  - [ ] 2.3.2 Detect exact duplicate non-trivial lines/sections repeated across rule files.
-  - [ ] 2.3.3 Flag suspicious stack mismatches when a repo has e.g. `Cargo.toml` without `package.json` while rules reference `pnpm` / `Next.js` / `apps/web` (warning level).
-  - [ ] 2.3.4 Add unit tests for placeholder detection, duplicate lines, and false-positive avoidance inside fenced code blocks.
+- [x] **Task 2.3: Template hygiene & duplication checks**
+  - [x] 2.3.1 Detect unfilled template placeholders (e.g., `[อธิบาย ...]`, `[TODO]`, placeholder brackets outside code blocks).
+  - [x] 2.3.2 Detect exact duplicate non-trivial lines/sections repeated across rule files.
+  - [x] 2.3.3 Flag suspicious stack mismatches when a repo has e.g. `Cargo.toml` without `package.json` while rules reference `pnpm` / `Next.js` / `apps/web` (warning level).
+  - [x] 2.3.4 Add unit tests for placeholder detection, duplicate lines, and false-positive avoidance inside fenced code blocks.
 
 ---
 
