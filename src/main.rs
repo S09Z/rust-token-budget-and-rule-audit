@@ -1,12 +1,13 @@
 mod audit;
 mod cli;
 mod discover;
+mod report;
 mod tokens;
 
 use std::env;
 use std::process::ExitCode;
 
-use cli::{CliAction, parse_args, usage_text, version_text};
+use cli::{CliAction, OutputFormat, parse_args, usage_text, version_text};
 
 fn main() -> ExitCode {
     match parse_args(env::args().skip(1)) {
@@ -45,6 +46,13 @@ fn main() -> ExitCode {
                 Ok(mut hygiene_findings) => report.findings.append(&mut hygiene_findings),
                 Err(err) => {
                     eprintln!("error: {err}");
+                    return ExitCode::from(2);
+                }
+            }
+            match options.format {
+                OutputFormat::Text => print!("{}", report::render_text(&report)),
+                OutputFormat::Json => {
+                    eprintln!("error: JSON output is not implemented yet");
                     return ExitCode::from(2);
                 }
             }

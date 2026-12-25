@@ -102,11 +102,11 @@ Goal: Catch bloat, broken paths, stale templates, and redundant instructions.
 ## Phase 3: Reporting, CLI UX & Exit Codes
 Goal: Output actionable results for both humans and CI pipelines.
 
-- [ ] **Task 3.1: Human-readable terminal report**
-  - [ ] 3.1.1 Format a compact per-file summary table (file, lines, est. tokens, imports, status).
-  - [ ] 3.1.2 Print findings grouped by file with `severity`, `rule_id`, `line`, and concise message.
-  - [ ] 3.1.3 Show total token budget summary (unique vs per-entrypoint effective tokens).
-  - [ ] 3.1.4 Add snapshot/string unit tests for report formatting.
+- [x] **Task 3.1: Human-readable terminal report**
+  - [x] 3.1.1 Format a compact per-file summary table (file, lines, est. tokens, imports, status).
+  - [x] 3.1.2 Print findings grouped by file with `severity`, `rule_id`, `line`, and concise message.
+  - [x] 3.1.3 Show total token budget summary (unique vs per-entrypoint effective tokens).
+  - [x] 3.1.4 Add snapshot/string unit tests for report formatting.
 
 - [ ] **Task 3.2: Machine-readable JSON output**
   - [ ] 3.2.1 Define serializable report schema (`version`, `summary`, `files`, `findings`).
