@@ -184,6 +184,10 @@ fn collect_rule_files(root: &Path, dir: &Path, out: &mut Vec<PathBuf>) -> io::Re
             {
                 continue;
             }
+            let rel_dir = path.strip_prefix(root).unwrap_or(&path);
+            if is_skipped_rel_dir(rel_dir) {
+                continue;
+            }
             collect_rule_files(root, &path, out)?;
         } else if file_type.is_file() {
             let rel_path = path.strip_prefix(root).unwrap_or(&path);
@@ -194,6 +198,17 @@ fn collect_rule_files(root: &Path, dir: &Path, out: &mut Vec<PathBuf>) -> io::Re
     }
 
     Ok(())
+}
+
+fn is_skipped_rel_dir(rel_dir: &Path) -> bool {
+    let parts: Vec<&str> = rel_dir
+        .components()
+        .filter_map(|c| match c {
+            Component::Normal(s) => s.to_str(),
+            _ => None,
+        })
+        .collect();
+    parts == ["tests", "fixtures"]
 }
 
 fn read_import_directives(path: &Path) -> io::Result<Vec<ImportDirective>> {
@@ -430,6 +445,30 @@ Some prose with @AGENTS.md inline\r\n\
         assert_eq!(result.files[0].imports[0].raw_target, "missing.md");
         assert!(result.files[0].imports[0].resolved_path.is_none());
         assert!(result.cycles.is_empty());
+
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn skips_tests_fixtures_from_repo_root_but_audits_explicit_fixture_target() {
+        let root = make_temp_dir("skip_fixtures");
+        write_file(&root.join("AGENTS.md"), "# Root\n");
+        write_file(
+            &root.join("tests/fixtures/broken/AGENTS.md"),
+            "@missing.md\n",
+        );
+
+        let from_root = discover(&root).expect("discover root");
+        assert_eq!(from_root.files.len(), 1);
+        assert_eq!(from_root.files[0].path, root.join("AGENTS.md"));
+
+        let explicit = discover(&root.join("tests/fixtures/broken")).expect("discover fixture");
+        assert_eq!(explicit.files.len(), 1);
+        assert!(
+            explicit.files[0]
+                .path
+                .ends_with("tests/fixtures/broken/AGENTS.md")
+        );
 
         let _ = fs::remove_dir_all(&root);
     }
