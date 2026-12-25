@@ -135,9 +135,9 @@ Goal: Verify reliability, keep code clean, and dogfood the tool on this reposito
   - [x] 4.2.3 Run `cargo test`.
   - [x] 4.2.4 Run `cargo run -- .` against this repository itself to confirm it reports clean after Phase 0 updates.
 
-- [ ] **Task 4.3: Documentation & CI**
-  - [ ] 4.3.1 Write concise `README.md` with install, usage examples, rule IDs, and exit codes.
-  - [ ] 4.3.2 (Optional) Add `.github/workflows/ci.yml` running `fmt`, `clippy`, and `test`.
+- [x] **Task 4.3: Documentation & CI**
+  - [x] 4.3.1 Write concise `README.md` with install, usage examples, rule IDs, and exit codes.
+  - [x] 4.3.2 (Optional) Add `.github/workflows/ci.yml` running `fmt`, `clippy`, and `test`.
 
 ---
 
