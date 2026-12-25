@@ -51,10 +51,7 @@ fn main() -> ExitCode {
             }
             match options.format {
                 OutputFormat::Text => print!("{}", report::render_text(&report)),
-                OutputFormat::Json => {
-                    eprintln!("error: JSON output is not implemented yet");
-                    return ExitCode::from(2);
-                }
+                OutputFormat::Json => print!("{}", report::render_json(&report)),
             }
             if report.should_fail(options.strict) {
                 ExitCode::from(1)

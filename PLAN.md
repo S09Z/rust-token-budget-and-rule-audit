@@ -108,10 +108,10 @@ Goal: Output actionable results for both humans and CI pipelines.
   - [x] 3.1.3 Show total token budget summary (unique vs per-entrypoint effective tokens).
   - [x] 3.1.4 Add snapshot/string unit tests for report formatting.
 
-- [ ] **Task 3.2: Machine-readable JSON output**
-  - [ ] 3.2.1 Define serializable report schema (`version`, `summary`, `files`, `findings`).
-  - [ ] 3.2.2 Implement `--format json` output to stdout (keeping logs/errors on stderr).
-  - [ ] 3.2.3 Add tests verifying valid JSON structure and field consistency with text mode.
+- [x] **Task 3.2: Machine-readable JSON output**
+  - [x] 3.2.1 Define serializable report schema (`version`, `summary`, `files`, `findings`).
+  - [x] 3.2.2 Implement `--format json` output to stdout (keeping logs/errors on stderr).
+  - [x] 3.2.3 Add tests verifying valid JSON structure and field consistency with text mode.
 
 - [ ] **Task 3.3: Exit code contract**
   - [ ] 3.3.1 Return `0` when no errors are found (and warnings allowed unless `--strict`).
