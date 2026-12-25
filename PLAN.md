@@ -123,11 +123,11 @@ Goal: Output actionable results for both humans and CI pipelines.
 ## Phase 4: Testing, Verification & Polish
 Goal: Verify reliability, keep code clean, and dogfood the tool on this repository.
 
-- [ ] **Task 4.1: Fixture-based integration tests**
-  - [ ] 4.1.1 Create fixture: clean minimal Rust repo (expect exit `0`, zero findings).
-  - [ ] 4.1.2 Create fixture: over-budget `AGENTS.md` + broken `@include` + dangling `.ai/rules/*` ref (expect exit `1`).
-  - [ ] 4.1.3 Create fixture: circular `@include` (`CLAUDE.md` ↔ `AGENTS.md`) (expect graceful error finding, no stack overflow).
-  - [ ] 4.1.4 Create fixture: warnings-only repo tested with and without `--strict`.
+- [x] **Task 4.1: Fixture-based integration tests**
+  - [x] 4.1.1 Create fixture: clean minimal Rust repo (expect exit `0`, zero findings).
+  - [x] 4.1.2 Create fixture: over-budget `AGENTS.md` + broken `@include` + dangling `.ai/rules/*` ref (expect exit `1`).
+  - [x] 4.1.3 Create fixture: circular `@include` (`CLAUDE.md` ↔ `AGENTS.md`) (expect graceful error finding, no stack overflow).
+  - [x] 4.1.4 Create fixture: warnings-only repo tested with and without `--strict`.
 
 - [ ] **Task 4.2: Quality gates & self-audit**
   - [ ] 4.2.1 Run `cargo fmt --check`.
