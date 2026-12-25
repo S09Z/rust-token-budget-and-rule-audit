@@ -129,11 +129,11 @@ Goal: Verify reliability, keep code clean, and dogfood the tool on this reposito
   - [x] 4.1.3 Create fixture: circular `@include` (`CLAUDE.md` ↔ `AGENTS.md`) (expect graceful error finding, no stack overflow).
   - [x] 4.1.4 Create fixture: warnings-only repo tested with and without `--strict`.
 
-- [ ] **Task 4.2: Quality gates & self-audit**
-  - [ ] 4.2.1 Run `cargo fmt --check`.
-  - [ ] 4.2.2 Run `cargo clippy --all-targets -- -D warnings`.
-  - [ ] 4.2.3 Run `cargo test`.
-  - [ ] 4.2.4 Run `cargo run -- .` against this repository itself to confirm it reports clean after Phase 0 updates.
+- [x] **Task 4.2: Quality gates & self-audit**
+  - [x] 4.2.1 Run `cargo fmt --check`.
+  - [x] 4.2.2 Run `cargo clippy --all-targets -- -D warnings`.
+  - [x] 4.2.3 Run `cargo test`.
+  - [x] 4.2.4 Run `cargo run -- .` against this repository itself to confirm it reports clean after Phase 0 updates.
 
 - [ ] **Task 4.3: Documentation & CI**
   - [ ] 4.3.1 Write concise `README.md` with install, usage examples, rule IDs, and exit codes.
