@@ -1,10 +1,10 @@
 # Task Handoff
-- **Task:** Task 4.2 — Quality gates & self-audit
-- **Status:** Done
-- **Current → Next:** Antigravity/Hydrogen (Worker) → OpenCode/DeepSeek v4.1 flash (Assistant) → Next: Task 4.3
-- **Context Summary:** Excluded repo-root `tests/fixtures` from `collect_rule_files` in `src/discover.rs` (keeping explicit fixture path targets working) and tightened `CONTEXT.md`/`DESIGN.md` to eliminate drift and bring repo self-audit total unique tokens down to 1800 (<= 2000) with zero findings.
-- **Changed Files:** `src/discover.rs`, `CONTEXT.md`, `DESIGN.md`, `PLAN.md`, `.ai/HANDOFF.md`
-- **Plan / Decisions:** Skip `tests/fixtures` only when walking from a parent root so `cargo run -- .` ignores test fixtures while `cargo run -- tests/fixtures/<name>` still audits them; kept `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, and `DEFAULT_MAX_TOKENS` untouched.
-- **Verified:** `rtk cargo fmt --check` (passed), `rtk cargo clippy --all-targets -- -D warnings` (No issues found), `rtk cargo test` (50 passed across 3 suites, 0.08s), `cargo run -- --strict .` (exit 0, Findings: none, Total unique tokens: 1800)
+- **Task:** Task 4.3 — Documentation & CI
+- **Status:** Done (All Phase 0–4 tasks complete)
+- **Current → Next:** Antigravity/Hydrogen (Worker) → OpenCode/DeepSeek v4.1 flash (Assistant) → Next: Ready for stacked PR review/merge (`push-draft-pr`)
+- **Context Summary:** Added concise `README.md` (install, usage examples, CLI flags, discovered targets/imports, 9 rule IDs + severities, exit codes `0`/`1`/`2`) and `.github/workflows/ci.yml` running `fmt --check`, `clippy --all-targets -- -D warnings`, `cargo test`, and `cargo run -- --strict .`.
+- **Changed Files:** `README.md`, `.github/workflows/ci.yml`, `PLAN.md`, `.ai/HANDOFF.md`
+- **Plan / Decisions:** Pure `std` baseline preserved; CI covers `main`, `development`, and `task/**` PRs and dogfoods strict self-audit.
+- **Verified:** `rtk cargo fmt --check` (passed), `rtk cargo clippy --all-targets -- -D warnings` (No issues found), `rtk cargo test` (50 passed across 3 suites, 0.34s), `cargo run -- --strict .` (exit 0, Findings: none)
 - **Failed Attempts:** None
-- **Next Step:** Implement Task 4.3 (write `README.md` with install, usage examples, rule IDs, and exit codes, plus optional `.github/workflows/ci.yml`).
+- **Next Step:** Run `$push-draft-pr 4.3` to push the final stacked Draft PR layer and review/merge the stack bottom-up.
