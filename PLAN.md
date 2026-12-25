@@ -113,10 +113,10 @@ Goal: Output actionable results for both humans and CI pipelines.
   - [x] 3.2.2 Implement `--format json` output to stdout (keeping logs/errors on stderr).
   - [x] 3.2.3 Add tests verifying valid JSON structure and field consistency with text mode.
 
-- [ ] **Task 3.3: Exit code contract**
-  - [ ] 3.3.1 Return `0` when no errors are found (and warnings allowed unless `--strict`).
-  - [ ] 3.3.2 Return `1` when audit errors exist (or warnings exist with `--strict`).
-  - [ ] 3.3.3 Return `2` for invalid CLI arguments or unreadable target paths.
+- [x] **Task 3.3: Exit code contract**
+  - [x] 3.3.1 Return `0` when no errors are found (and warnings allowed unless `--strict`).
+  - [x] 3.3.2 Return `1` when audit errors exist (or warnings exist with `--strict`).
+  - [x] 3.3.3 Return `2` for invalid CLI arguments or unreadable target paths.
 
 ---
 
